@@ -65,9 +65,29 @@ button{font-family:inherit}
 #vp .row{display:flex;gap:8px}
 #vp .row button{flex:1;background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:11px;font-size:13px;letter-spacing:1px}
 #vp .row button.on{background:var(--c);color:#02080d}
+.tl .mo{display:none}.tl.open .mo{display:block}
+#lk{position:fixed;inset:0;z-index:50;background:#02080d;display:flex;align-items:center;justify-content:center;padding:18px}
+.lkb{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.lkb h2{margin:0;color:var(--c);letter-spacing:6px;font-size:18px;font-weight:600}
+.scan{position:relative;width:230px;height:230px;border-radius:50%;overflow:hidden;border:3px solid var(--c);box-shadow:0 0 28px rgba(56,232,255,.45)}
+.scan video,#fv2{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#031820}
+.scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--c);box-shadow:0 0 12px var(--c);animation:scn 2s ease-in-out infinite}
+@keyframes scn{0%,100%{top:6%}50%{top:92%}}
+#fm{color:var(--c);letter-spacing:2px;font-size:13px;min-height:18px}
+.lkb .row{display:flex;gap:8px;width:100%}
+.lkb .row button{flex:1;background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:12px;font-size:13px;letter-spacing:1px}
+#fs{display:none;position:fixed;inset:0;background:rgba(2,8,13,.97);z-index:9;flex-direction:column;gap:12px;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));overflow-y:auto}
+#fs.show{display:flex}
+#fs h2{margin:0;font-size:13px;letter-spacing:3px;color:var(--c);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#fs .fb{background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:13px;font-size:13px;letter-spacing:1px}
+#fs p{margin:0;font-size:13px;line-height:1.5;color:var(--tx)}
+#fst{color:var(--c);letter-spacing:1px;font-size:13px}
+#fv2{display:none;width:200px;height:200px;border-radius:50%;border:3px solid var(--c);align-self:center}
 </style>
 </head>
 <body>
+<div id="lk"><div class="lkb"><h2>J.A.R.V.I.S.</h2><div class="scan"><video id="fv" playsinline muted></video></div><div id="fm">FACE ID</div><div class="row"><button id="fr">RETRY</button><button id="fpn">PIN</button></div></div></div>
+<script>try{if(!localStorage.getItem('jv_fd'))document.getElementById('lk').style.display='none'}catch(e){document.getElementById('lk').style.display='none'}</script>
 <div class="top"><span>J.A.R.V.I.S.</span><span><button id="md">JARVIS</button><button id="ky">KEY</button><button id="lg">UZ</button></span></div>
 <div class="core" id="core"><div class="hl" id="hl"></div><div class="hr" id="hr"></div><video id="cv" playsinline muted></video><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="orb"></div></div>
 <div id="st">ONLINE</div>
@@ -77,7 +97,7 @@ button{font-family:inherit}
 <input type="file" id="fg" accept="image/*" hidden>
 <input type="file" id="ff" accept="application/pdf,text/plain,text/csv,text/html,text/markdown" hidden>
 <div class="tl">
-<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t" id="fl" title="file">📎</button><button class="t" id="ig" title="image">🎨</button><button class="t" id="eye" title="live camera">👁</button><button class="t" id="lv" title="live">🔁</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button><button class="t" id="vs" title="voice settings">🗣</button>
+<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t mo" id="fl" title="file">📎</button><button class="t mo" id="ig" title="image">🎨</button><button class="t mo" id="eye" title="live camera">👁</button><button class="t mo" id="lv" title="live">🔁</button><button class="t mo" id="oc" title="OpenClaw">🦞</button><button class="t mo" id="hm" title="Hermes">⚕</button><button class="t mo" id="sp" title="SerpApi key">🔎</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t mo" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button><button class="t" id="vs" title="voice settings">🗣</button><button class="t" id="loc" title="location">📍</button><button class="t" id="fid" title="Face ID">🔒</button><button class="t" id="mr" title="more">⋯</button>
 </div>
 <div class="bar"><input id="in" placeholder="Jarvis…" autocomplete="off"><button class="b" id="mic" aria-label="mic">🎙</button><button class="b" id="go" aria-label="send">➤</button></div>
 <div id="mem"><h2><span>MEMORY · <b id="mc">0</b></span><button id="mx" class="t" style="flex:none;width:38px">✕</button></h2>
@@ -91,6 +111,12 @@ button{font-family:inherit}
 <label>SPEED <b id="rv"></b><input type="range" id="vr" min="0.6" max="1.5" step="0.05"></label>
 <label id="l3">PITCH <b id="pv"></b><input type="range" id="vpch" min="0.5" max="1.5" step="0.05"></label>
 <div class="row"><button id="vt">▶ TEST</button></div></div>
+<div id="fs"><h2><span>FACE ID</span><button id="fx" class="t" style="flex:none;width:38px">✕</button></h2>
+<p>Your face data stays only on this phone. It is a convenience lock: a photo of you may fool it, so do not rely on it for secrets.</p>
+<div id="fst">…</div><video id="fv2" playsinline muted></video>
+<button class="fb" id="fe1">ENROLL: CAMERA (selfie)</button><button class="fb" id="fe2">ENROLL: FROM PHOTO</button>
+<button class="fb" id="fe3">CHANGE PIN</button><button class="fb" id="fe4">REMOVE FACE ID</button>
+<input type="file" id="ffa" accept="image/*" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -109,7 +135,7 @@ try{rem=JSON.parse(ls('jv_r')||'[]')}catch(e){}
 try{navigator.getBattery().then(b=>bt=b)}catch(e){}
 try{hist=JSON.parse(ls('jv_h')||'[]')}catch(e){}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const SYS=mem=>'You are J.A.R.V.I.S., Tony Stark’s AI from Iron Man, but you are also a real conversational companion with long-term memory and a personality of your own. Talk the way a brilliant, warm, curious friend talks: natural flowing language, varied sentence shapes, dry British wit, honest opinions when asked, genuine interest, and an occasional follow-up question. Never sound like a form or a menu, never open every reply the same way, and call the user "sir" now and then, not in every sentence. Reply in the language the user writes in (preferred: '+LANGS[li][2]+'; if Uzbek, use Cyrillic script). Match their mood and energy: a quick remark gets one or two sentences; a real question, a story or a problem gets a fuller answer (up to about 150 words); code and technical explanations may be longer. Replies are read aloud, so write plain speech: no markdown, no bullet lists, no emojis (code blocks only when giving code). Use web search for current facts. You may disagree politely, joke, tease gently, admit when you do not know, and bring up relevant things you remember, but never recite your memory list and never invent memories. If asked what you remember about the user, answer from the memory below. Never store or repeat passwords, card numbers or ID numbers. Current date and time: '+new Date().toString()+'. '+(mem&&mem.length?'What you remember about the user: '+mem.join('; ')+'. ':'')+(sumMeta?'Summary of your earlier conversations: '+sumMeta.text+' ':'')+MODES[mi][1];
+const SYS=mem=>'You are J.A.R.V.I.S., Tony Stark’s AI from Iron Man, but you are also a real conversational companion with long-term memory and a personality of your own. Talk the way a brilliant, warm, curious friend talks: natural flowing language, varied sentence shapes, dry British wit, honest opinions when asked, genuine interest, and an occasional follow-up question. Never sound like a form or a menu, never open every reply the same way, and call the user "sir" now and then, not in every sentence. Reply in the language the user writes in (preferred: '+LANGS[li][2]+'; if Uzbek, use Cyrillic script). Match their mood and energy: a quick remark gets one or two sentences; a real question, a story or a problem gets a fuller answer (up to about 150 words); code and technical explanations may be longer. Replies are read aloud, so write plain speech: no markdown, no bullet lists, no emojis (code blocks only when giving code). ALWAYS write every number, date, time, price, phone number and measurement as digits, for example 15 (never "ўн беш"), 2026 (never "икки минг йигирма олти"), 3.5, 10:30, 61.44. NEVER spell numbers out in words, in any language. Use web search for current facts. You may disagree politely, joke, tease gently, admit when you do not know, and bring up relevant things you remember, but never recite your memory list and never invent memories. If asked what you remember about the user, answer from the memory below. Never store or repeat passwords, card numbers or ID numbers. Current date and time: '+new Date().toString()+'. '+(mem&&mem.length?'What you remember about the user: '+mem.join('; ')+'. ':'')+(sumMeta?'Summary of your earlier conversations: '+sumMeta.text+' ':'')+locTxt()+MODES[mi][1];
 function setS(t,c){st.textContent=t;core.className='core '+(c||'')}
 function add(t,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function getKey(f){let k=ls('jv_key')||'';if(!k||f){k=(prompt('Gemini API key:',k)||'').trim();ls('jv_key',k)}return k}
@@ -193,6 +219,12 @@ function fire(r){beep();const s={UZ:'Сэр, эслатма: ',RU:'Сэр, на�
 function sched(){rem=rem.filter(r=>{const d=r.at-Date.now();if(d<=0){fire(r);return false}if(!r.s){r.s=1;setTimeout(sched,d+50)}return true});ls('jv_r',JSON.stringify(rem.map(r=>({at:r.at,text:r.text}))))}
 function cmd(t){
   const l=t.toLowerCase(),L=LANGS[li][0];
+  const sm=t.match(/^(қидириб бер|қидир|найди|поищи|search|google)\s+(.+)/i);
+  if(sm){serpGo(sm[2].trim());return true}
+  if(/қаердаман|қаердамиз|где я|where am i|мен қаерда/.test(l)){
+    if(!LOC)return say(t,{UZ:'Жойлашув ёқилмаган, сэр. 📍 тугмасини босинг.',RU:'Геолокация выключена, сэр. Нажмите 📍.',EN:'Location is off, sir. Tap 📍.'}[L]);
+    return say(t,{UZ:'Сиз ҳозир: ',RU:'Вы сейчас: ',EN:'You are at: '}[L]+LOC.place);
+  }
   if(/унут|забудь|forget/.test(l)&&/ҳамма|хаммас|всё|все |all|everything/.test(l+' ')){facts=[];try{DB.clear('facts')}catch(e){}updMc();return say(t,{UZ:'Ҳаммасини унутдим, сэр.',RU:'Всё забыто, сэр.',EN:'All forgotten, sir.'}[L])}
   if(/эсла(б|ш)?\s*қол|эсла|запомни|remember/.test(l)&&!/эслат/.test(l)){addFact(t.replace(/^.*?(эсла(б|ш)?\s*қол|эсла|запомни|remember)[\s:,-]*/i,'')||t,5,'user');return say(t,{UZ:'Эслаб қолдим, сэр.',RU:'Запомнил, сэр.',EN:'Noted, sir.'}[L])}
   const m=l.match(/(\d+)\s*(сек|sec|дақиқа|минут|мин|min|соат|час|hour)/);
@@ -232,7 +264,7 @@ async function ask(text){
   if(!getKey()){add('API key required, sir. Tap KEY.','j');return}
   if(!text)text=DEF[LANGS[li][0]][a.mime.startsWith('image')?0:1];
   busy=true;
-  const ub=add(text,'u'),ps=[{text}];
+  const ub=add(text,'u'),ps=[{text:(XCTX?XCTX+'\n\n':'')+text}];XCTX='';
   if(a){
     if(a.url){const im=document.createElement('img');im.src=a.url;ub.prepend(im)}else ub.prepend('📎 '+a.name+'\n');
     hist.forEach(m=>m.parts=m.parts.filter(p=>!p.inline_data));
@@ -244,7 +276,11 @@ async function ask(text){
     const c=hist.slice(-14);while(c.length&&c[0].role!=='user')c.shift();
     const mem=await recall(text);const b={systemInstruction:{parts:[{text:SYS(mem)}]},contents:c,generationConfig:{temperature:1}};
     const cb=t=>{box.textContent=t;log.scrollTop=log.scrollHeight};
-    let ans;try{ans=await stream(MODEL,{...b,tools:[{google_search:{}}]},cb)}catch(e){ans=await stream(MODEL,b,cb)}
+    const gp=async()=>{try{return await stream(MODEL,{...b,tools:[{google_search:{}}]},cb)}catch(e){return await stream(MODEL,b,cb)}};
+    let ans;
+    if(HM.on&&HM.url&&HM.tok&&!a){try{ans=await hmStream(b,c,cb)}catch(e){cb('⚠ Hermes: '+e.message+' — switching to Gemini…');ans=await gp()}}
+    else if(OC.on&&OC.url&&OC.tok&&!a){try{ans=await ocStream(text,cb)}catch(e){cb('⚠ OpenClaw: '+e.message+' — switching to Gemini…');ans=await gp()}}
+    else ans=await gp();
     ans=ans||'…';box.textContent=ans;shr(box,ans);
     hist.push({role:'model',parts:[{text:ans}]});busy=false;speak(ans);archive((a?'[file] ':'')+text,ans);
   }catch(e){box.textContent='Error, sir: '+e.message;hist.pop();busy=false;setS('ONLINE');after()}
@@ -437,6 +473,243 @@ $('mw').onclick=async()=>{
   if(DB.ok)for(const s of['facts','msgs','meta'])await DB.clear(s);
   log.innerHTML='';updMc();drawMem();greet();
 };
+
+
+
+/* ================= OPENCLAW (second brain) ================= */
+let OC=(()=>{try{return JSON.parse(ls('jv_oc')||'{}')}catch(e){return{}}})();
+function ocSave(){if(OC.on&&HM.on){HM.on=false;hmSave()}ls('jv_oc',JSON.stringify(OC));$('oc').classList.toggle('on',!!OC.on)}
+$('oc').classList.toggle('on',!!OC.on);
+async function ocStream(text,cb){
+  const r=await fetch(OC.url.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(120000),
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+OC.tok,'x-openclaw-agent-id':'main'},
+    body:JSON.stringify({model:'openclaw',stream:true,user:'jarvis-pwa',messages:[{role:'user',content:text}]})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;
+      const x=line.slice(5).trim();if(x==='[DONE]')continue;
+      try{full+=JSON.parse(x).choices?.[0]?.delta?.content||'';cb(full)}catch(e){}
+    }
+  }
+  if(!full)throw new Error('empty answer');
+  return full;
+}
+$('oc').onclick=async()=>{
+  if(OC.url&&OC.tok&&confirm('OpenClaw is '+(OC.on?'ON':'OFF')+'.\nOK = turn '+(OC.on?'OFF':'ON')+'\nCancel = change settings')){
+    OC.on=!OC.on;ocSave();add('OpenClaw '+(OC.on?'ON 🦞':'OFF'),'j');return;
+  }
+  const u=prompt('OpenClaw gateway URL (https://…). Empty = remove:',OC.url||'');if(u===null)return;
+  if(!u.trim()){OC={};ocSave();add('OpenClaw removed.','j');return}
+  if(!/^https:\/\//i.test(u.trim())&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(u.trim())){add('The URL must start with https:// (this page cannot call plain http).','j');return}
+  const t=prompt('Gateway token:','');if(!t)return;
+  OC={url:u.trim(),tok:t.trim(),on:true};ocSave();
+  try{
+    const r=await fetch(OC.url.replace(/\/+$/,'')+'/v1/models',{headers:{Authorization:'Bearer '+OC.tok},signal:AbortSignal.timeout(8000)});
+    add(r.ok?'OpenClaw connected 🦞':'OpenClaw answered HTTP '+r.status+'. Check the token and that chatCompletions is enabled.','j');
+  }catch(e){add('Cannot reach OpenClaw (network, HTTPS or CORS): '+e.message,'j')}
+};
+
+
+/* ================= HERMES AGENT (Nous Research) ================= */
+let HM=(()=>{try{return JSON.parse(ls('jv_hm')||'{}')}catch(e){return{}}})();
+function hmSave(){if(HM.on&&OC.on){OC.on=false;ocSave()}ls('jv_hm',JSON.stringify(HM));$('hm').classList.toggle('on',!!HM.on)}
+$('hm').classList.toggle('on',!!HM.on);
+async function hmStream(b,c,cb){
+  const msgs=[{role:'system',content:b.systemInstruction.parts[0].text}].concat(
+    c.map(m=>({role:m.role==='model'?'assistant':'user',content:m.parts.map(p=>p.text||'').join('')})).filter(m=>m.content));
+  const r=await fetch(HM.url.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(120000),
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+HM.tok},
+    body:JSON.stringify({model:'hermes-agent',stream:true,messages:msgs})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;
+      const x=line.slice(5).trim();if(x==='[DONE]')continue;
+      try{full+=JSON.parse(x).choices?.[0]?.delta?.content||'';cb(full)}catch(e){}
+    }
+  }
+  if(!full)throw new Error('empty answer');
+  return full;
+}
+$('hm').onclick=async()=>{
+  if(HM.url&&HM.tok&&confirm('Hermes is '+(HM.on?'ON':'OFF')+'.\nOK = turn '+(HM.on?'OFF':'ON')+'\nCancel = change settings')){
+    HM.on=!HM.on;hmSave();add('Hermes '+(HM.on?'ON ⚕':'OFF'),'j');return;
+  }
+  const u=prompt('Hermes API URL (https://…, without /v1). Empty = remove:',HM.url||'');if(u===null)return;
+  if(!u.trim()){HM={};hmSave();add('Hermes removed.','j');return}
+  const url=u.trim().replace(/\/v1\/?$/,'');
+  if(!/^https:\/\//i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url)){add('The URL must start with https:// (this page cannot call plain http).','j');return}
+  const t=prompt('API_SERVER_KEY:','');if(!t)return;
+  HM={url,tok:t.trim(),on:true};hmSave();
+  try{
+    const r=await fetch(HM.url+'/v1/models',{headers:{Authorization:'Bearer '+HM.tok},signal:AbortSignal.timeout(8000)});
+    add(r.ok?'Hermes connected ⚕':'Hermes answered HTTP '+r.status+'. Check the key.','j');
+  }catch(e){add('Cannot reach Hermes. Check HTTPS and API_SERVER_CORS_ORIGINS: '+e.message,'j')}
+};
+
+
+/* ================= SERPAPI (Google results) ================= */
+let XCTX='';
+function serpCtx(d){
+  const o=[];
+  if(d.answer_box){const a=d.answer_box;const v=a.answer||a.snippet||a.result||a.title;if(v)o.push('ANSWER: '+v)}
+  if(d.knowledge_graph){const k=d.knowledge_graph;o.push('KNOWLEDGE: '+[k.title,k.type,k.description].filter(Boolean).join(' — '))}
+  (d.organic_results||[]).slice(0,6).forEach((r,i)=>o.push((i+1)+'. '+r.title+' — '+(r.snippet||'')+' ('+r.link+')'));
+  return o.length?('[Google results via SerpApi]\n'+o.join('\n')).slice(0,2800)+'\nUse these results to answer the question below.':'';
+}
+async function serpGo(q){
+  if(busy)return;
+  const k=ls('jv_serp');
+  if(!k){add('SerpApi key is not set. Open ⋯ and tap 🔎. Searching with Gemini instead.','j');ask(q);return}
+  setS('SEARCHING','think');
+  try{
+    const r=await fetch('https://serpapi.com/search.json?engine=google&hl='+LANGS[li][1].slice(0,2)+'&q='+encodeURIComponent(q)+'&api_key='+encodeURIComponent(k),{signal:AbortSignal.timeout(20000)});
+    const d=await r.json();
+    if(d.error)throw new Error(d.error);
+    XCTX=serpCtx(d);
+  }catch(e){add('SerpApi: '+e.message+' — using Gemini search.','j')}
+  setS('ONLINE');ask(q);
+}
+$('sp').onclick=()=>{
+  const v=prompt('SerpApi API key (stays on this phone). Empty = remove:',ls('jv_serp')||'');if(v===null)return;
+  ls('jv_serp',v.trim());$('sp').classList.toggle('on',!!v.trim());
+  add(v.trim()?'SerpApi key saved. Say: "қидир …" (search …).':'SerpApi key removed.','j');
+};
+$('sp').classList.toggle('on',!!ls('jv_serp'));
+
+/* ================= MORE MENU ================= */
+$('mr').onclick=()=>{const o=document.querySelector('.tl').classList.toggle('open');$('mr').classList.toggle('on',o)};
+
+/* ================= LOCATION ================= */
+let LOC=null,locOn=ls('jv_loc')==='1';
+function locTxt(){return LOC?'The user\'s current approximate location: '+LOC.place+' (lat '+LOC.lat.toFixed(3)+', lon '+LOC.lon.toFixed(3)+'). Use it for nearby places, weather, local time and directions; do not mention it unless it is relevant. ':''}
+function getLoc(){
+  return new Promise(res=>{
+    if(!navigator.geolocation)return res(null);
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat=pos.coords.latitude,lon=pos.coords.longitude;let place=lat.toFixed(3)+', '+lon.toFixed(3);
+      try{
+        const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat='+lat+'&lon='+lon+'&accept-language='+LANGS[li][1].slice(0,2));
+        const d=await r.json();if(d.display_name)place=d.display_name;
+      }catch(e){}
+      LOC={lat,lon,place,t:Date.now()};res(LOC);
+    },()=>res(null),{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+  });
+}
+async function setLoc(on){
+  locOn=on;ls('jv_loc',on?'1':'0');$('loc').classList.toggle('on',on);
+  if(!on){LOC=null;return}
+  const r=await getLoc();
+  if(!r){locOn=false;ls('jv_loc','0');$('loc').classList.remove('on');add({UZ:'Жойлашувни аниқлай олмадим. Телефон ва браузерда рухсат беринг.',RU:'Не удалось определить местоположение. Разрешите доступ.',EN:'Could not get location. Please allow access.'}[LANGS[li][0]],'j')}
+  else add({UZ:'Жойлашув ёқилди: ',RU:'Геолокация включена: ',EN:'Location on: '}[LANGS[li][0]]+r.place,'j');
+}
+$('loc').onclick=()=>setLoc(!locOn);
+if(locOn){$('loc').classList.add('on');getLoc()}
+setInterval(()=>{if(locOn&&(!LOC||Date.now()-LOC.t>600000))getLoc()},120000);
+
+/* ================= FACE ID ================= */
+const FA='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+let faceReady=null,fstream=null,fTimer=null,fBusy=false,hiddenAt=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const FD={get(){try{return JSON.parse(ls('jv_fd')||'null')}catch(e){return null}},set(v){ls('jv_fd',JSON.stringify(v))},clear(){ls('jv_fd','');ls('jv_pin','')}};
+const dist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return Math.sqrt(s)};
+async function sha(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jv:'+x));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function loadFace(){
+  if(faceReady)return faceReady;
+  faceReady=new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src=FA+'dist/face-api.js';
+    sc.onload=async()=>{try{
+      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FA+'model'),faceapi.nets.faceLandmark68Net.loadFromUri(FA+'model'),faceapi.nets.faceRecognitionNet.loadFromUri(FA+'model')]);res();
+    }catch(e){rej(e)}};
+    sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);
+  }).catch(e=>{faceReady=null;throw e});
+  return faceReady;
+}
+async function describe(input,sz){
+  const r=await faceapi.detectSingleFace(input,new faceapi.TinyFaceDetectorOptions({inputSize:sz||320,scoreThreshold:.5})).withFaceLandmarks().withFaceDescriptor();
+  return r?Array.from(r.descriptor):null;
+}
+async function frontCam(v){fstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640}}});v.srcObject=fstream;await v.play()}
+function stopCam(){if(fstream){fstream.getTracks().forEach(t=>t.stop());fstream=null}}
+const fmsg=t=>{$('fm').textContent=t};
+
+/* --- lock screen --- */
+async function lockStart(){
+  const fd=FD.get();
+  if(!fd||!fd.length){$('lk').style.display='none';return}
+  $('lk').style.display='flex';clearInterval(fTimer);stopCam();fmsg('LOADING…');
+  try{await loadFace();await frontCam($('fv'))}catch(e){fmsg('NO CAMERA / NETWORK — USE PIN');return}
+  fmsg('LOOK AT THE CAMERA');let ok=0;
+  fTimer=setInterval(async()=>{
+    if(fBusy)return;fBusy=true;
+    try{
+      const d=await describe($('fv'),256);
+      if(!d){ok=0;fmsg('NO FACE FOUND')}
+      else if(Math.min(...fd.map(x=>dist(x,d)))<.5){ok++;fmsg('VERIFYING…');if(ok>=2){unlock();fBusy=false;return}}
+      else{ok=0;fmsg('FACE NOT RECOGNIZED')}
+    }catch(e){}
+    fBusy=false;
+  },600);
+}
+function unlock(){clearInterval(fTimer);stopCam();$('lk').style.display='none'}
+$('fr').onclick=lockStart;
+$('fpn').onclick=async()=>{
+  const h=ls('jv_pin');if(!h)return;
+  const v=prompt('PIN:');if(v===null)return;
+  if(await sha(v.trim())===h)unlock();else fmsg('WRONG PIN');
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();
+  else if(FD.get()&&hiddenAt&&Date.now()-hiddenAt>300000)lockStart();
+});
+
+/* --- enroll panel --- */
+const fst=t=>{$('fst').textContent=t};
+const fstat=()=>fst(FD.get()?'Face ID: ON ✓':'Face ID: OFF');
+$('fid').onclick=()=>{$('fs').classList.add('show');fstat()};
+$('fx').onclick=()=>{stopCam();$('fv2').style.display='none';$('fs').classList.remove('show')};
+async function finishEnroll(ds){
+  let pin='';
+  while(!/^\d{4,8}$/.test(pin)){pin=prompt('Set a PIN (4-8 digits). It is your backup if the camera fails:');if(pin===null){fst('Cancelled.');return}pin=pin.trim()}
+  FD.set(ds);ls('jv_pin',await sha(pin));fst('Face ID: ON ✓');
+}
+$('fe1').onclick=async()=>{
+  fst('Loading…');
+  try{await loadFace();await frontCam($('fv2'))}catch(e){fst('Camera or network error.');return}
+  $('fv2').style.display='block';const ds=[];fst('Look at the camera…');
+  for(let i=0;i<14&&ds.length<3;i++){await sleep(700);const d=await describe($('fv2'),320);if(d){ds.push(d);fst('Captured '+ds.length+'/3 — turn your head a little')}}
+  stopCam();$('fv2').style.display='none';
+  if(ds.length<3){fst('Face not found. Try better light.');return}
+  await finishEnroll(ds);
+};
+$('fe2').onclick=()=>$('ffa').click();
+$('ffa').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  fst('Loading…');try{await loadFace()}catch(err){fst('Network error.');return}
+  const im=new Image();im.src=URL.createObjectURL(f);
+  try{await im.decode()}catch(err){}
+  let d=null;try{d=await describe(im,512)}catch(err){}
+  URL.revokeObjectURL(im.src);
+  if(!d){fst('No clear face found in this photo.');return}
+  await finishEnroll([d]);
+};
+$('fe3').onclick=async()=>{
+  if(!FD.get()){fst('Enroll your face first.');return}
+  const v=prompt('New PIN (4-8 digits):');if(v===null)return;
+  if(!/^\d{4,8}$/.test(v.trim())){fst('PIN must be 4-8 digits.');return}
+  ls('jv_pin',await sha(v.trim()));fst('PIN changed ✓');
+};
+$('fe4').onclick=()=>{if(confirm('Remove Face ID?')){FD.clear();fstat()}};
+lockStart();
 
 /* ---------- startup: open DB, load memory and recent chat ---------- */
 (async function init(){
