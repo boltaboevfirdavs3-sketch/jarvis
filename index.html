@@ -57,6 +57,14 @@ button{font-family:inherit}
 .f small{display:block;color:var(--c);letter-spacing:1px;font-size:10px;margin-bottom:2px}
 .f button,#mem .row button{background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:7px 10px;font-size:12px;letter-spacing:1px}
 #mem .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#vp{display:none;position:fixed;inset:0;background:rgba(2,8,13,.97);z-index:9;flex-direction:column;gap:12px;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));overflow-y:auto}
+#vp.show{display:flex}
+#vp h2{margin:0;font-size:13px;letter-spacing:3px;color:var(--c);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#vp label{font-size:12px;letter-spacing:1px;color:var(--c);display:flex;flex-direction:column;gap:6px}
+#vp select,#vp input[type=range]{width:100%;background:#031820;border:1px solid var(--c2);color:var(--tx);padding:10px;border-radius:6px;font-size:15px}
+#vp .row{display:flex;gap:8px}
+#vp .row button{flex:1;background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:11px;font-size:13px;letter-spacing:1px}
+#vp .row button.on{background:var(--c);color:#02080d}
 </style>
 </head>
 <body>
@@ -69,13 +77,20 @@ button{font-family:inherit}
 <input type="file" id="fg" accept="image/*" hidden>
 <input type="file" id="ff" accept="application/pdf,text/plain,text/csv,text/html,text/markdown" hidden>
 <div class="tl">
-<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t" id="fl" title="file">📎</button><button class="t" id="ig" title="image">🎨</button><button class="t" id="eye" title="live camera">👁</button><button class="t" id="lv" title="live">🔁</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button>
+<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t" id="fl" title="file">📎</button><button class="t" id="ig" title="image">🎨</button><button class="t" id="eye" title="live camera">👁</button><button class="t" id="lv" title="live">🔁</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button><button class="t" id="vs" title="voice settings">🗣</button>
 </div>
 <div class="bar"><input id="in" placeholder="Jarvis…" autocomplete="off"><button class="b" id="mic" aria-label="mic">🎙</button><button class="b" id="go" aria-label="send">➤</button></div>
 <div id="mem"><h2><span>MEMORY · <b id="mc">0</b></span><button id="mx" class="t" style="flex:none;width:38px">✕</button></h2>
 <input type="text" id="ms" placeholder="search…" autocomplete="off"><div id="ml"></div>
 <div class="row"><button id="ma">+ ADD</button><button id="me">EXPORT</button><button id="mi">IMPORT</button><button id="mw">WIPE ALL</button></div>
 <input type="file" id="mf" accept="application/json" hidden></div>
+<div id="vp"><h2><span>VOICE</span><button id="vx" class="t" style="flex:none;width:38px">✕</button></h2>
+<div class="row"><button id="e1">PHONE VOICE</button><button id="e2">GEMINI VOICE</button></div>
+<label id="l1">VOICE<select id="vsel"></select></label>
+<label id="l2">GEMINI VOICE<select id="gsel"><option value="Charon">Charon — deep, calm (male)</option><option value="Orus">Orus — firm (male)</option><option value="Fenrir">Fenrir — excitable (male)</option><option value="Puck">Puck — upbeat (male)</option><option value="Kore">Kore — firm (female)</option><option value="Aoede">Aoede — breezy (female)</option><option value="Zephyr">Zephyr — bright (female)</option></select></label>
+<label>SPEED <b id="rv"></b><input type="range" id="vr" min="0.6" max="1.5" step="0.05"></label>
+<label id="l3">PITCH <b id="pv"></b><input type="range" id="vpch" min="0.5" max="1.5" step="0.05"></label>
+<div class="row"><button id="vt">▶ TEST</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -117,15 +132,61 @@ const parts=d=>(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candid
 const txt=d=>parts(d).map(p=>p.text||'').join('').trim();
 function save(){}
 function after(){if((live||wake)&&!busy&&!listening)setTimeout(()=>{if((live||wake)&&!busy&&!listening)listen()},400)}
-function speak(t){
-  if(!voice){after();return}
+let VS=Object.assign({eng:'phone',voice:'',gv:'Charon',rate:1,pitch:.8},(()=>{try{return JSON.parse(ls('jv_vs')||'{}')}catch(e){return{}}})());
+let curAudio=null;
+function stopAudio(){if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}}
+{const _c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=()=>{stopAudio();_c()}}
+function wav(b64){
+  const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');h.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);
+  h.setUint32(24,24000,true);h.setUint32(28,48000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,pcm.length,true);
+  return new Blob([h.buffer,pcm],{type:'audio/wav'});
+}
+async function geminiSpeak(t){
+  const d=await gem('gemini-2.5-flash-preview-tts',{contents:[{parts:[{text:'Say this in a calm, refined, warm tone, like an elegant British AI butler: '+t}]}],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:VS.gv}}}}});
+  const b64=d.candidates[0].content.parts.find(p=>p.inlineData).inlineData.data;
+  const a=new Audio(URL.createObjectURL(wav(b64)));curAudio=a;a.playbackRate=VS.rate;
+  setS('SPEAKING','talk');a.onended=a.onerror=()=>{curAudio=null;setS('ONLINE');after()};
+  await a.play();
+}
+function phoneSpeak(t){
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,'').slice(0,600));u.lang=LANGS[li][1];u.pitch=.8;
+    const u=new SpeechSynthesisUtterance(t);u.lang=LANGS[li][1];u.pitch=VS.pitch;u.rate=VS.rate;
+    const v=speechSynthesis.getVoices().find(x=>x.voiceURI===VS.voice);if(v){u.voice=v;u.lang=v.lang}
     u.onstart=()=>setS('SPEAKING','talk');u.onend=u.onerror=()=>{setS('ONLINE');after()};
     speechSynthesis.speak(u);
   }catch(e){after()}
 }
+function speak(t){
+  if(!voice){after();return}
+  t=t.replace(/[*#`_]/g,'').slice(0,600);speechSynthesis.cancel();
+  if(VS.eng==='gemini'&&ls('jv_key'))geminiSpeak(t).catch(()=>phoneSpeak(t));else phoneSpeak(t);
+}
+/* ---------- voice panel ---------- */
+function saveVS(){ls('jv_vs',JSON.stringify(VS))}
+function fillVoices(){
+  const sel=$('vsel'),vs=speechSynthesis.getVoices().slice().sort((a,b)=>(b.lang.startsWith(LANGS[li][1].slice(0,2))?1:0)-(a.lang.startsWith(LANGS[li][1].slice(0,2))?1:0));
+  sel.innerHTML='<option value="">Default</option>';
+  vs.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' · '+v.lang;sel.appendChild(o)});
+  sel.value=VS.voice;
+}
+function drawVS(){
+  $('e1').classList.toggle('on',VS.eng==='phone');$('e2').classList.toggle('on',VS.eng==='gemini');
+  $('l1').style.display=$('l3').style.display=VS.eng==='phone'?'flex':'none';$('l2').style.display=VS.eng==='gemini'?'flex':'none';
+  $('vr').value=VS.rate;$('vpch').value=VS.pitch;$('rv').textContent=VS.rate;$('pv').textContent=VS.pitch;$('gsel').value=VS.gv;fillVoices();
+}
+speechSynthesis.onvoiceschanged=fillVoices;
+$('vs').onclick=()=>{$('vp').classList.add('show');drawVS()};
+$('vx').onclick=()=>{$('vp').classList.remove('show');speechSynthesis.cancel()};
+$('e1').onclick=()=>{VS.eng='phone';saveVS();drawVS()};
+$('e2').onclick=()=>{VS.eng='gemini';saveVS();drawVS()};
+$('vsel').onchange=e=>{VS.voice=e.target.value;saveVS()};
+$('gsel').onchange=e=>{VS.gv=e.target.value;saveVS()};
+$('vr').oninput=e=>{VS.rate=+e.target.value;$('rv').textContent=VS.rate;saveVS()};
+$('vpch').oninput=e=>{VS.pitch=+e.target.value;$('pv').textContent=VS.pitch;saveVS()};
+$('vt').onclick=()=>{const T={UZ:'Салом! Мен Жарвис. Овозим сизга маъқулми?',RU:'Здравствуйте! Я Джарвис. Как вам мой голос?',EN:'Good evening, sir. How do you like my voice?'}[LANGS[li][0]];const was=voice;voice=true;speak(T);voice=was};
 function say(t,s){add(t,'u');add(s,'j');speak(s);return true}
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},600)}catch(e){}}
 function fire(r){beep();const s={UZ:'Сэр, эслатма: ',RU:'Сэр, напоминание: ',EN:'Sir, reminder: '}[LANGS[li][0]]+r.text;add(s,'j');speak(s);try{new Notification('JARVIS',{body:r.text})}catch(e){}}
