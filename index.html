@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>J.A.R.V.I.S. · Memory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02080d">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--c:#38e8ff;--c2:#0a8ba0;--bg:#02080d;--tx:#bff6ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(rgba(56,232,255,.04) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(56,232,255,.04) 1px,transparent 1px) 0 0/26px 26px,radial-gradient(circle at 50% 20%,#06222c 0,var(--bg) 70%);color:var(--tx);font-family:"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;letter-spacing:2px;color:var(--c);border-bottom:1px solid #0a3b47}
+.top button{background:none;border:1px solid var(--c2);color:var(--c);padding:4px 7px;border-radius:4px;letter-spacing:1px;font-size:11px;margin-left:3px}
+.core{position:relative;flex:0 0 auto;height:140px;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;border-radius:50%;border:2px solid var(--c)}
+.r1{width:128px;height:128px;border-style:dashed;opacity:.5;animation:sp 14s linear infinite}
+.r2{width:98px;height:98px;border-width:4px;border-color:var(--c) transparent var(--c) transparent;animation:sp 5s linear infinite reverse}
+.r3{width:70px;height:70px;border-style:dotted;animation:sp 8s linear infinite}
+.orb{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c) 40%,var(--c2) 100%);box-shadow:0 0 24px var(--c),0 0 56px var(--c2);animation:pl 3s ease-in-out infinite}
+.core.listen .orb{animation:pl .6s ease-in-out infinite;box-shadow:0 0 40px #fff,0 0 80px var(--c)}
+.core.think .r2{animation-duration:1s}
+.core.talk .orb{animation:pl .35s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pl{50%{transform:scale(1.18);filter:brightness(1.3)}}
+#st{text-align:center;font-size:11px;letter-spacing:4px;color:var(--c);height:16px;margin-bottom:4px}
+#log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:90%;padding:9px 12px;border-radius:6px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.j{align-self:flex-start;border:1px solid var(--c2);background:#04202a}
+.j::before{content:"JARVIS";display:block;font-size:10px;letter-spacing:3px;color:var(--c);margin-bottom:3px}
+.u{align-self:flex-end;background:#0b2f3a;border:1px solid #145566}
+.m img{display:block;max-width:100%;max-height:220px;border-radius:6px;margin:0 0 6px}
+.m a{color:var(--c);font-size:12px;letter-spacing:2px;margin-right:14px;text-decoration:none}
+.pv{display:none;align-items:center;gap:10px;padding:6px 14px 0;font-size:13px}
+.pv img{height:50px;border-radius:6px;border:1px solid var(--c2)}
+.pv button{background:none;border:1px solid var(--c2);color:var(--c);border-radius:50%;width:26px;height:26px}
+.tl{display:flex;gap:4px;padding:8px 12px 0;border-top:1px solid #0a3b47}
+.t{flex:1;height:34px;border:1px solid var(--c2);background:#04202a;color:var(--c);border-radius:6px;font-size:15px;padding:0}
+.t.on,.b.on{background:var(--c);color:#02080d;box-shadow:0 0 14px var(--c)}
+.bar{display:flex;gap:6px;padding:8px 12px 10px}
+#in{flex:1;min-width:0;background:#031820;border:1px solid var(--c2);color:var(--tx);padding:10px 12px;border-radius:6px;font-size:16px;outline:none}
+#in:focus{border-color:var(--c)}
+.b{width:44px;flex:0 0 44px;border:1px solid var(--c);background:#04202a;color:var(--c);border-radius:6px;font-size:18px}
+.hl,.hr{position:absolute;top:8px;font-size:11px;line-height:1.6;letter-spacing:1px;color:var(--c);opacity:.8;font-variant-numeric:tabular-nums}.hl{left:12px}.hr{right:12px;text-align:right}
+#cv{display:none;position:absolute;right:10px;top:8px;width:84px;border-radius:8px;border:1px solid var(--c);z-index:2}
+.core::before,.core::after{content:"";position:absolute;bottom:6px;width:18px;height:18px;border:0 solid var(--c);opacity:.6}
+.core::before{left:6px;border-width:0 0 2px 2px}.core::after{right:6px;border-width:0 2px 2px 0}
+#mem{display:none;position:fixed;inset:0;background:rgba(2,8,13,.97);z-index:9;flex-direction:column;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#mem.show{display:flex}
+#mem h2{margin:0 0 8px;font-size:13px;letter-spacing:3px;color:var(--c);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#mem input[type=text]{background:#031820;border:1px solid var(--c2);color:var(--tx);padding:10px;border-radius:6px;font-size:16px;margin-bottom:8px;outline:none}
+#ml{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.f{display:flex;gap:8px;align-items:flex-start;border:1px solid #0a3b47;background:#04202a;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4}
+.f span{flex:1;word-wrap:break-word;min-width:0}
+.f small{display:block;color:var(--c);letter-spacing:1px;font-size:10px;margin-bottom:2px}
+.f button,#mem .row button{background:none;border:1px solid var(--c2);color:var(--c);border-radius:6px;padding:7px 10px;font-size:12px;letter-spacing:1px}
+#mem .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="top"><span>J.A.R.V.I.S.</span><span><button id="md">JARVIS</button><button id="ky">KEY</button><button id="lg">UZ</button></span></div>
+<div class="core" id="core"><div class="hl" id="hl"></div><div class="hr" id="hr"></div><video id="cv" playsinline muted></video><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="orb"></div></div>
+<div id="st">ONLINE</div>
+<div id="log"></div>
+<div class="pv" id="pv"><img id="pvi" alt=""><span id="pn"></span><button id="px" aria-label="remove">✕</button></div>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden>
+<input type="file" id="fg" accept="image/*" hidden>
+<input type="file" id="ff" accept="application/pdf,text/plain,text/csv,text/html,text/markdown" hidden>
+<div class="tl">
+<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t" id="fl" title="file">📎</button><button class="t" id="ig" title="image">🎨</button><button class="t" id="eye" title="live camera">👁</button><button class="t" id="lv" title="live">🔁</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button>
+</div>
+<div class="bar"><input id="in" placeholder="Jarvis…" autocomplete="off"><button class="b" id="mic" aria-label="mic">🎙</button><button class="b" id="go" aria-label="send">➤</button></div>
+<div id="mem"><h2><span>MEMORY · <b id="mc">0</b></span><button id="mx" class="t" style="flex:none;width:38px">✕</button></h2>
+<input type="text" id="ms" placeholder="search…" autocomplete="off"><div id="ml"></div>
+<div class="row"><button id="ma">+ ADD</button><button id="me">EXPORT</button><button id="mi">IMPORT</button><button id="mw">WIPE ALL</button></div>
+<input type="file" id="mf" accept="application/json" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+const core=$('core'),st=$('st'),log=$('log'),inp=$('in'),mic=$('mic');
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const MODEL='gemini-3.5-flash-lite';
+const LANGS=[['UZ','uz-UZ','Uzbek'],['RU','ru-RU','Russian'],['EN','en-US','English']];
+const MODES=[['JARVIS',''],['TRANS','Mode: translator. Translate what the user says: Uzbek into Russian and English, anything else into Uzbek (Cyrillic). Output only the translations.'],['CODE','Mode: expert programmer for HTML, CSS, JavaScript and other languages. Ignore the brevity rule; code is allowed, explain briefly.'],['TUTOR','Mode: patient English teacher. Explain in the user’s language, correct mistakes, give short examples.']];
+const GREET={UZ:'Хуш келибсиз, сэр. Мен Жарвисман. Қандай хизмат?',RU:'Добро пожаловать, сэр. Джарвис к вашим услугам.',EN:'Welcome back, sir. Jarvis at your service.'};
+const DEF={UZ:['Бу расмда нима бор?','Бу ҳужжатни қисқача тушунтириб бер.'],RU:['Что на этом фото?','Кратко объясни этот документ.'],EN:['What is in this picture?','Summarize this document briefly.']};
+const OKS={UZ:'Бажараман, сэр.',RU:'Выполняю, сэр.',EN:'Right away, sir.'};
+const APPS=[[/youtube|ютуб|ютьюб/,'https://m.youtube.com/'],[/instagram|инстаграм|инста/,'https://instagram.com/'],[/telegram|телеграм/,'tg://'],[/whatsapp|ватсап|вацап/,'whatsapp://send'],[/google|гугл/,'https://google.com/'],[/map|харита|карта/,'https://maps.google.com/']];
+let li=+ls('jv_l')||0,mi=0,hist=[],busy=false,rec=null,listening=false,live=false,voice=ls('jv_v')!=='0',pend=null,IMG=null,wake=false,armed=false,camOn=false,facts=[],rem=[],bt=null;
+const WK=/(?:hey\s+|ҳей\s+)?(?:jarvis|жарвис|чарвис|джарвис)[,.!?\s]*/i;
+try{rem=JSON.parse(ls('jv_r')||'[]')}catch(e){}
+try{navigator.getBattery().then(b=>bt=b)}catch(e){}
+try{hist=JSON.parse(ls('jv_h')||'[]')}catch(e){}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SYS=mem=>'You are J.A.R.V.I.S., Tony Stark’s AI from Iron Man, but you are also a real conversational companion with long-term memory and a personality of your own. Talk the way a brilliant, warm, curious friend talks: natural flowing language, varied sentence shapes, dry British wit, honest opinions when asked, genuine interest, and an occasional follow-up question. Never sound like a form or a menu, never open every reply the same way, and call the user "sir" now and then, not in every sentence. Reply in the language the user writes in (preferred: '+LANGS[li][2]+'; if Uzbek, use Cyrillic script). Match their mood and energy: a quick remark gets one or two sentences; a real question, a story or a problem gets a fuller answer (up to about 150 words); code and technical explanations may be longer. Replies are read aloud, so write plain speech: no markdown, no bullet lists, no emojis (code blocks only when giving code). Use web search for current facts. You may disagree politely, joke, tease gently, admit when you do not know, and bring up relevant things you remember, but never recite your memory list and never invent memories. If asked what you remember about the user, answer from the memory below. Never store or repeat passwords, card numbers or ID numbers. Current date and time: '+new Date().toString()+'. '+(mem&&mem.length?'What you remember about the user: '+mem.join('; ')+'. ':'')+(sumMeta?'Summary of your earlier conversations: '+sumMeta.text+' ':'')+MODES[mi][1];
+function setS(t,c){st.textContent=t;core.className='core '+(c||'')}
+function add(t,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function getKey(f){let k=ls('jv_key')||'';if(!k||f){k=(prompt('Gemini API key:',k)||'').trim();ls('jv_key',k)}return k}
+async function gem(m,b){
+  const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ls('jv_key')||''},body:JSON.stringify(b)});
+  const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||r.status);return d;
+}
+async function stream(m,b,cb){
+  const r=await fetch(API+'models/'+m+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ls('jv_key')||''},body:JSON.stringify(b)});
+  if(!r.ok){const d=await r.json();throw new Error(d.error&&d.error.message||r.status)}
+  const rd=r.body.getReader(),dc=new TextDecoder();let buf='',full='';
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;
+    buf+=dc.decode(value,{stream:true});const L=buf.split('\n');buf=L.pop();
+    for(const x of L)if(x.startsWith('data:')){try{full+=parts(JSON.parse(x.slice(5))).map(p=>p.text||'').join('');cb(full)}catch(e){}}
+  }
+  return full.trim();
+}
+const parts=d=>(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
+const txt=d=>parts(d).map(p=>p.text||'').join('').trim();
+function save(){}
+function after(){if((live||wake)&&!busy&&!listening)setTimeout(()=>{if((live||wake)&&!busy&&!listening)listen()},400)}
+function speak(t){
+  if(!voice){after();return}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,'').slice(0,600));u.lang=LANGS[li][1];u.pitch=.8;
+    u.onstart=()=>setS('SPEAKING','talk');u.onend=u.onerror=()=>{setS('ONLINE');after()};
+    speechSynthesis.speak(u);
+  }catch(e){after()}
+}
+function say(t,s){add(t,'u');add(s,'j');speak(s);return true}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},600)}catch(e){}}
+function fire(r){beep();const s={UZ:'Сэр, эслатма: ',RU:'Сэр, напоминание: ',EN:'Sir, reminder: '}[LANGS[li][0]]+r.text;add(s,'j');speak(s);try{new Notification('JARVIS',{body:r.text})}catch(e){}}
+function sched(){rem=rem.filter(r=>{const d=r.at-Date.now();if(d<=0){fire(r);return false}if(!r.s){r.s=1;setTimeout(sched,d+50)}return true});ls('jv_r',JSON.stringify(rem.map(r=>({at:r.at,text:r.text}))))}
+function cmd(t){
+  const l=t.toLowerCase(),L=LANGS[li][0];
+  if(/унут|забудь|forget/.test(l)&&/ҳамма|хаммас|всё|все |all|everything/.test(l+' ')){facts=[];try{DB.clear('facts')}catch(e){}updMc();return say(t,{UZ:'Ҳаммасини унутдим, сэр.',RU:'Всё забыто, сэр.',EN:'All forgotten, sir.'}[L])}
+  if(/эсла(б|ш)?\s*қол|эсла|запомни|remember/.test(l)&&!/эслат/.test(l)){addFact(t.replace(/^.*?(эсла(б|ш)?\s*қол|эсла|запомни|remember)[\s:,-]*/i,'')||t,5,'user');return say(t,{UZ:'Эслаб қолдим, сэр.',RU:'Запомнил, сэр.',EN:'Noted, sir.'}[L])}
+  const m=l.match(/(\d+)\s*(сек|sec|дақиқа|минут|мин|min|соат|час|hour)/);
+  if(m&&/эслат|напомни|remind|таймер|timer|будильник/.test(l)){
+    const u=m[2];rem.push({at:Date.now()+m[1]*1000*(/сек|sec/.test(u)?1:/соат|час|hour/.test(u)?3600:60),text:t});sched();
+    try{Notification.requestPermission()}catch(e){}
+    return say(t,{UZ:'Хўп, сэр. Эслатаман.',RU:'Хорошо, сэр. Напомню.',EN:'Very well, sir. I will remind you.'}[L]);
+  }
+  return false;
+}
+function frame(){const v=$('cv');if(!v.videoWidth)return null;const c=document.createElement('canvas'),k=Math.min(1,960/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);return{mime:'image/jpeg',data:d.split(',')[1],url:d,name:'cam'}}
+function shr(b,t){
+  const w=document.createElement('div');w.style.marginTop='6px';
+  [['COPY ⧉',()=>navigator.clipboard.writeText(t)],['SHARE ↗',()=>navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t)]].forEach(([n,f])=>{const a=document.createElement('a');a.href='#';a.textContent=n;a.onclick=e=>{e.preventDefault();try{f()}catch(x){}};w.appendChild(a)});
+  b.appendChild(w);
+}
+function local(t){
+  const l=t.toLowerCase();if(l.length>50)return false;
+  let url='';const m=l.match(/(?:қўнғироқ|позвони|звони|call)\D*([+\d][\d\s-]{4,})/);
+  if(m)url='tel:'+m[1].replace(/[\s-]/g,'');
+  else if(/қидир|search|найди|поищи/.test(l)){
+    const q=t.replace(/youtube|ютуб\S*|google|гугл\S*|қидир\S*|search|найди|поищи/gi,'').trim();
+    url=(/youtube|ютуб/.test(l)?'https://m.youtube.com/results?search_query=':'https://www.google.com/search?q=')+encodeURIComponent(q);
+  }else if(/оч|открой|запусти|open|включи/.test(l)){const s=APPS.find(x=>x[0].test(l));if(s)url=s[1]}
+  if(!url)return false;
+  add(t,'u');const s=OKS[LANGS[li][0]],b=add(s,'j'),a=document.createElement('a');
+  a.href=url;a.target='_blank';a.textContent=' OPEN ↗';b.appendChild(a);speak(s);
+  if(url.startsWith('tel:'))location.href=url;else window.open(url,'_blank');
+  return true;
+}
+async function ask(text){
+  text=text.trim();let a=pend;
+  if((!text&&!a)||busy)return;
+  inp.value='';
+  if(!a&&(cmd(text)||local(text)))return;
+  if(!a&&camOn)a=frame();
+  if(!getKey()){add('API key required, sir. Tap KEY.','j');return}
+  if(!text)text=DEF[LANGS[li][0]][a.mime.startsWith('image')?0:1];
+  busy=true;
+  const ub=add(text,'u'),ps=[{text}];
+  if(a){
+    if(a.url){const im=document.createElement('img');im.src=a.url;ub.prepend(im)}else ub.prepend('📎 '+a.name+'\n');
+    hist.forEach(m=>m.parts=m.parts.filter(p=>!p.inline_data));
+    ps.unshift({inline_data:{mime_type:a.mime,data:a.data}});clearAtt();
+  }
+  hist.push({role:'user',parts:ps});setS('PROCESSING','think');
+  const box=add('','j');
+  try{
+    const c=hist.slice(-14);while(c.length&&c[0].role!=='user')c.shift();
+    const mem=await recall(text);const b={systemInstruction:{parts:[{text:SYS(mem)}]},contents:c,generationConfig:{temperature:1}};
+    const cb=t=>{box.textContent=t;log.scrollTop=log.scrollHeight};
+    let ans;try{ans=await stream(MODEL,{...b,tools:[{google_search:{}}]},cb)}catch(e){ans=await stream(MODEL,b,cb)}
+    ans=ans||'…';box.textContent=ans;shr(box,ans);
+    hist.push({role:'model',parts:[{text:ans}]});busy=false;speak(ans);archive((a?'[file] ':'')+text,ans);
+  }catch(e){box.textContent='Error, sir: '+e.message;hist.pop();busy=false;setS('ONLINE');after()}
+}
+async function genImg(){
+  const p=inp.value.trim();if(!p||busy)return;
+  if(!getKey()){add('API key required, sir. Tap KEY.','j');return}
+  inp.value='';busy=true;add(p,'u');setS('GENERATING','think');
+  const box=add('','j');
+  try{
+    if(!IMG){
+      const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':ls('jv_key')}});const d=await r.json();
+      const ms=(d.models||[]).filter(x=>/image/.test(x.name)&&!/imagen/.test(x.name)&&(x.supportedGenerationMethods||[]).includes('generateContent'));
+      if(!ms.length)throw new Error('no image model available for this key');
+      IMG=ms[0].name.replace('models/','');
+    }
+    const d=await gem(IMG,{contents:[{role:'user',parts:[{text:p}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}});
+    const ps=parts(d),id=ps.find(x=>x.inlineData),t=ps.map(x=>x.text||'').join('').trim();
+    if(!id)throw new Error(t||'no image returned');
+    const im=new Image();im.src='data:'+id.inlineData.mimeType+';base64,'+id.inlineData.data;
+    box.appendChild(im);const a=document.createElement('a');a.href=im.src;a.download='jarvis.png';a.textContent='SAVE ↓';box.appendChild(a);
+    setS('ONLINE');
+  }catch(e){box.textContent='Error, sir: '+e.message;setS('ONLINE')}
+  busy=false;
+}
+function listen(){
+  if(!SR||listening)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  rec=new SR();rec.lang=LANGS[li][1];rec.interimResults=true;let fin='';
+  rec.onstart=()=>{listening=true;mic.classList.add('on');const w=wake&&!live&&!armed;setS(w?'STANDBY':'LISTENING',w?'':'listen')};
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}inp.value=t};
+  rec.onend=()=>{
+    listening=false;mic.classList.remove('on');setS('ONLINE');let t=(fin||inp.value).trim();
+    if(wake&&!live&&!armed){
+      inp.value='';const m=t.match(WK);if(!m){after();return}
+      t=t.replace(WK,'').trim();
+      if(!t){armed=true;const y={UZ:'Лаббай, сэр?',RU:'Да, сэр?',EN:'Yes, sir?'}[LANGS[li][0]];add(y,'j');speak(y);return}
+    }
+    armed=false;if(t)ask(t);else after();
+  };
+  rec.onerror=e=>{if(/not-allowed/.test(e.error)){live=false;wake=false;$('lv').classList.remove('on');$('wk').classList.remove('on')}};
+  rec.start();
+}
+function clearAtt(){pend=null;$('pv').style.display='none'}
+function showPv(){$('pv').style.display='flex';$('pvi').style.display=pend.url?'block':'none';$('pvi').src=pend.url||'';$('pn').textContent=pend.url?'':'📎 '+pend.name}
+function att(f){
+  if(!f)return;
+  if(f.type.startsWith('image/')){
+    const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',.85);pend={mime:'image/jpeg',data:d.split(',')[1],url:d,name:f.name};showPv();URL.revokeObjectURL(u);
+    };
+    im.src=u;
+  }else{
+    if(f.size>14e6){add('File is too large, sir (max 14 MB).','j');return}
+    const r=new FileReader();r.onload=()=>{pend={mime:f.type||'application/pdf',data:r.result.split(',')[1],name:f.name};showPv()};r.readAsDataURL(f);
+  }
+}
+function greet(){add(GREET[LANGS[li][0]],'j')}
+$('go').onclick=()=>ask(inp.value);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')ask(inp.value)});
+$('ky').onclick=()=>getKey(true);
+$('lg').onclick=()=>{li=(li+1)%LANGS.length;$('lg').textContent=LANGS[li][0];ls('jv_l',li)};
+$('md').onclick=()=>{mi=(mi+1)%MODES.length;$('md').textContent=MODES[mi][0]};
+$('cam').onclick=()=>$('fc').click();$('gal').onclick=()=>$('fg').click();$('fl').onclick=()=>$('ff').click();
+['fc','fg','ff'].forEach(i=>$(i).onchange=e=>{att(e.target.files[0]);e.target.value=''});
+$('px').onclick=clearAtt;
+$('ig').onclick=genImg;
+$('wk').onclick=()=>{wake=!wake;armed=false;$('wk').classList.toggle('on',wake);if(wake){if(!listening)listen()}else if(rec&&listening)rec.stop()};
+$('eye').onclick=async()=>{
+  if(camOn){camOn=false;$('cv').srcObject.getTracks().forEach(t=>t.stop());$('cv').style.display='none';$('hr').style.display='';$('eye').classList.remove('on');return}
+  try{const v=$('cv');v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});await v.play();v.style.display='block';$('hr').style.display='none';camOn=true;$('eye').classList.add('on')}
+  catch(e){add('Camera unavailable, sir.','j')}
+};
+$('lv').onclick=()=>{live=!live;$('lv').classList.toggle('on',live);if(live)listen();else if(rec&&listening)rec.stop()};
+$('vo').onclick=()=>{voice=!voice;ls('jv_v',voice?'1':'0');$('vo').textContent=voice?'🔊':'🔇';if(!voice)try{speechSynthesis.cancel()}catch(e){}};
+$('cl').onclick=()=>{hist=[];sumMeta=null;try{DB.clear('msgs');DB.del('meta','summary')}catch(e){}log.innerHTML='';greet()};
+core.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}setS('ONLINE');if(listening&&rec)rec.stop()};
+mic.onclick=()=>{if(listening){rec&&rec.stop()}else listen()};
+if(!SR){mic.style.display='none';$('lv').style.display='none';$('wk').style.display='none'}
+$('lg').textContent=LANGS[li][0];$('vo').textContent=voice?'🔊':'🔇';
+
+/* ================= DATABASE + LONG-TERM MEMORY ================= */
+let sumMeta=null,summing=false;
+const DB=(()=>{let db;
+  const p=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const st=(s,m)=>db.transaction(s,m||'readonly').objectStore(s);
+  return{ok:false,
+    async open(){db=await new Promise((res,rej)=>{const r=indexedDB.open('jarvis',1);
+      r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('msgs',{keyPath:'id',autoIncrement:true});d.createObjectStore('facts',{keyPath:'id',autoIncrement:true});d.createObjectStore('meta',{keyPath:'k'})};
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});this.ok=true},
+    add:(s,o)=>p(st(s,'readwrite').add(o)),put:(s,o)=>p(st(s,'readwrite').put(o)),
+    all:s=>p(st(s).getAll()),get:(s,k)=>p(st(s).get(k)),
+    del:(s,k)=>p(st(s,'readwrite').delete(k)),clear:s=>p(st(s,'readwrite').clear())};
+})();
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const cos=(a,b)=>{let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return d/(Math.sqrt(x*y)||1)};
+const updMc=()=>{$('mc').textContent=facts.length};
+
+async function embed(t){
+  try{
+    const r=await fetch(API+'models/gemini-embedding-001:embedContent',{method:'POST',signal:AbortSignal.timeout(3500),
+      headers:{'Content-Type':'application/json','x-goog-api-key':ls('jv_key')||''},
+      body:JSON.stringify({content:{parts:[{text:t}]},outputDimensionality:256})});
+    const d=await r.json();if(!r.ok)return null;return d.embedding.values;
+  }catch(e){return null}
+}
+async function addFact(text,imp,cat){
+  text=(text||'').trim().slice(0,300);if(text.length<3)return;
+  if(facts.some(f=>norm(f.text)===norm(text)))return;
+  const f={text,imp:imp||3,cat:cat||'general',t:Date.now(),vec:await embed(text)};
+  if(f.vec&&facts.some(x=>x.vec&&cos(x.vec,f.vec)>.93))return;
+  if(DB.ok)f.id=await DB.add('facts',f);else f.id=Date.now()+Math.random();
+  facts.push(f);updMc();return f;
+}
+async function recall(q){
+  if(!facts.length)return[];
+  const qv=facts.some(f=>f.vec)?await embed(q):null,qw=new Set(norm(q).split(' ').filter(w=>w.length>2));
+  const sc=facts.map(f=>{
+    let s=f.imp*.05;
+    if(qv&&f.vec)s+=cos(qv,f.vec)*2;else for(const w of norm(f.text).split(' '))if(qw.has(w))s+=.5;
+    s+=Math.max(0,.3-(Date.now()-f.t)/2.6e9);return{f,s};
+  }).sort((a,b)=>b.s-a.s);
+  const out=new Map();sc.slice(0,8).forEach(x=>out.set(x.f.id,x.f));
+  facts.filter(f=>f.imp>=5).slice(-5).forEach(f=>out.set(f.id,f));
+  return[...out.values()].map(f=>f.text);
+}
+/* a background pass that decides what is worth remembering */
+async function learn(u,a){
+  if(u.length<8)return;
+  try{
+    const known=facts.slice(-25).map(f=>f.text).join('; ');
+    const d=await gem(MODEL,{contents:[{role:'user',parts:[{text:'Extract durable personal facts about the USER worth remembering long-term: name, age, family, friends, school or work, projects, skills, tastes, goals, plans, habits, important dates, opinions. Ignore small talk, general-knowledge questions and anything the assistant said. Never include passwords, card numbers or ID numbers. Write each fact as a short standalone sentence about the user, in the same language the user wrote. imp is 1-5 (5 = identity-level). Return ONLY a JSON array like [{"text":"...","imp":3,"cat":"projects"}], or [] if nothing is worth saving.\nAlready known: '+known+'\nUSER: '+u+'\nASSISTANT: '+a.slice(0,400)}]}],generationConfig:{responseMimeType:'application/json',temperature:0}});
+    const arr=JSON.parse(txt(d));
+    if(Array.isArray(arr))for(const x of arr.slice(0,4))if(x&&x.text)await addFact(String(x.text),+x.imp||3,String(x.cat||'general'));
+  }catch(e){}
+}
+/* older conversation is folded into a rolling summary */
+async function maybeSummarize(){
+  if(!DB.ok||summing)return;summing=true;
+  try{
+    const ms=await DB.all('msgs'),upTo=sumMeta?sumMeta.upTo:0,old=ms.filter(m=>m.id>upTo).slice(0,-12);
+    if(old.length<20)return;
+    const conv=old.map(m=>(m.role==='user'?'USER: ':'JARVIS: ')+m.text.slice(0,300)).join('\n');
+    const d=await gem(MODEL,{contents:[{role:'user',parts:[{text:'Update this running summary of a long conversation between a user and J.A.R.V.I.S. Keep key topics, decisions, ongoing projects, unresolved questions and the user\'s mood and style. Max 180 words, in the user\'s language.\nPrevious summary: '+(sumMeta?sumMeta.text:'(none)')+'\nNew messages:\n'+conv}]}],generationConfig:{temperature:.2}});
+    const s=txt(d);if(s){sumMeta={k:'summary',text:s,upTo:old[old.length-1].id};await DB.put('meta',sumMeta)}
+  }catch(e){}finally{summing=false}
+}
+async function archive(u,a){
+  if(DB.ok){try{await DB.add('msgs',{role:'user',text:u,t:Date.now()});await DB.add('msgs',{role:'model',text:a,t:Date.now()})}catch(e){}}
+  learn(u,a).then(maybeSummarize);
+}
+
+/* ---------- memory panel ---------- */
+function drawMem(){
+  const q=norm($('ms').value),l=$('ml');l.innerHTML='';
+  facts.slice().reverse().filter(f=>!q||norm(f.text).includes(q)).forEach(f=>{
+    const d=document.createElement('div');d.className='f';
+    const s=document.createElement('span'),m=document.createElement('small');
+    m.textContent=f.cat.toUpperCase()+' · '+'★'.repeat(f.imp);s.append(m,f.text);
+    const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','delete');
+    x.onclick=async()=>{try{if(DB.ok)await DB.del('facts',f.id)}catch(e){}facts=facts.filter(y=>y!==f);updMc();drawMem()};
+    d.append(s,x);l.appendChild(d);
+  });
+  if(!l.children.length)l.textContent='—';
+}
+$('br').onclick=()=>{$('mem').classList.add('show');drawMem()};
+$('mx').onclick=()=>$('mem').classList.remove('show');
+$('ms').oninput=drawMem;
+$('ma').onclick=async()=>{const t=prompt('Memory:');if(t){await addFact(t,5,'user');drawMem()}};
+$('me').onclick=async()=>{
+  const data={facts:facts.map(({vec,...f})=>f),msgs:DB.ok?await DB.all('msgs'):[],summary:sumMeta};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='jarvis-memory.json';a.click();
+};
+$('mi').onclick=()=>$('mf').click();
+$('mf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    for(const x of d.facts||[])await addFact(x.text,x.imp,x.cat);
+    if(DB.ok)for(const m of d.msgs||[]){const {id,...r}=m;await DB.add('msgs',r)}
+    drawMem();
+  }catch(err){add('Import failed, sir.','j')}
+};
+$('mw').onclick=async()=>{
+  if(!confirm('Erase ALL memory and chat history?'))return;
+  facts=[];hist=[];sumMeta=null;
+  if(DB.ok)for(const s of['facts','msgs','meta'])await DB.clear(s);
+  log.innerHTML='';updMc();drawMem();greet();
+};
+
+/* ---------- startup: open DB, load memory and recent chat ---------- */
+(async function init(){
+  try{await DB.open()}catch(e){}
+  if(DB.ok){
+    try{
+      facts=await DB.all('facts');sumMeta=await DB.get('meta','summary')||null;
+      let ms=await DB.all('msgs');
+      if(!ms.length){ /* migrate the old localStorage history once */
+        let old=[];try{old=JSON.parse(ls('jv_h')||'[]')}catch(e){}
+        for(const m of old){const t=m.parts.map(p=>p.text).join('');if(t){await DB.add('msgs',{role:m.role,text:t,t:Date.now()})}}
+        ms=await DB.all('msgs');
+      }
+      try{for(const s of JSON.parse(ls('jv_f')||'[]'))await addFact(s,4,'user');ls('jv_f','[]')}catch(e){}
+      hist=ms.slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
+      ms.slice(-30).forEach(m=>add(m.text,m.role==='user'?'u':'j'));
+    }catch(e){}
+  }else{
+    try{hist=JSON.parse(ls('jv_h')||'[]');hist.forEach(m=>add(m.parts.map(p=>p.text).join(''),m.role==='user'?'u':'j'))}catch(e){}
+  }
+  updMc();if(!log.children.length)greet();
+})();
+setInterval(()=>{const d=new Date();$('hl').innerHTML=d.toLocaleTimeString('ru-RU')+'<br>'+d.toLocaleDateString('ru-RU');$('hr').innerHTML=(bt?'BAT '+Math.round(bt.level*100)+'%'+(bt.charging?' ⚡':''):'BAT --')+'<br>'+(navigator.onLine?'NET ON':'NET OFF')},1000);
+sched();
+if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
