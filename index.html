@@ -83,7 +83,7 @@ button{font-family:inherit}
 #fs p{margin:0;font-size:13px;line-height:1.5;color:var(--tx)}
 #fst{color:var(--c);letter-spacing:1px;font-size:13px}
 #fv2{display:none;width:200px;height:200px;border-radius:50%;border:3px solid var(--c);align-self:center}
-#oc,#hm,#sp{display:none!important}
+#sp{display:none!important}
 #ip{display:none;position:fixed;inset:0;background:rgba(2,8,13,.97);z-index:9;flex-direction:column;gap:10px;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto}
 #ip.show{display:flex}
 #ip h2{margin:0;font-size:13px;letter-spacing:3px;color:var(--c);font-weight:600;display:flex;justify-content:space-between;align-items:center}
@@ -107,7 +107,7 @@ button{font-family:inherit}
 <input type="file" id="fg" accept="image/*" hidden>
 <input type="file" id="ff" accept="application/pdf,text/plain,text/csv,text/html,text/markdown" hidden>
 <div class="tl">
-<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t mo" id="fl" title="file">📎</button><button class="t mo" id="ig" title="image">🎨</button><button class="t mo" id="eye" title="live camera">👁</button><button class="t mo" id="lv" title="live">🔁</button><button class="t mo" id="oc" title="OpenClaw">🦞</button><button class="t mo" id="hm" title="Hermes">⚕</button><button class="t mo" id="sp" title="SerpApi key">🔎</button><button class="t mo" id="ipb" title="Integrations">🔌</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t mo" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button><button class="t" id="vs" title="voice settings">🗣</button><button class="t" id="loc" title="location">📍</button><button class="t" id="fid" title="Face ID">🔒</button><button class="t" id="mr" title="more">⋯</button>
+<button class="t" id="cam" title="camera">📷</button><button class="t" id="gal" title="gallery">🖼</button><button class="t mo" id="fl" title="file">📎</button><button class="t mo" id="ig" title="image">🎨</button><button class="t mo" id="eye" title="live camera">👁</button><button class="t mo" id="lv" title="live">🔁</button><button class="t mo" id="sp" title="SerpApi key">🔎</button><button class="t mo" id="ipb" title="Integrations">🔌</button><button class="t mo" id="ct" title="Contacts">📇</button><button class="t" id="wk" title="wake word">👂</button><button class="t" id="vo" title="voice">🔊</button><button class="t mo" id="cl" title="clear chat">🗑</button><button class="t" id="br" title="memory">🧠</button><button class="t" id="vs" title="voice settings">🗣</button><button class="t" id="loc" title="location">📍</button><button class="t" id="fid" title="Face ID">🔒</button><button class="t" id="mr" title="more">⋯</button>
 </div>
 <div class="bar"><input id="in" placeholder="Jarvis…" autocomplete="off"><button class="b" id="mic" aria-label="mic">🎙</button><button class="b" id="go" aria-label="send">➤</button></div>
 <div id="mem"><h2><span>MEMORY · <b id="mc">0</b></span><button id="mx" class="t" style="flex:none;width:38px">✕</button></h2>
@@ -128,14 +128,9 @@ button{font-family:inherit}
 <button class="fb" id="fe3">CHANGE PIN</button><button class="fb" id="fe4">REMOVE FACE ID</button>
 <input type="file" id="ffa" accept="image/*" hidden></div>
 <div id="ip"><h2><span>INTEGRATIONS</span><button id="ipx" class="t" style="flex:none;width:38px">✕</button></h2>
-<small>Everything below is stored only on this phone. Fill what you have, leave the rest empty. Jarvis then picks the right tool by itself.</small>
-<h3>ROUTING</h3><select id="i_rt"><option value="auto">AUTO — chat with Gemini, tasks go to the agent</option><option value="gem">Gemini only</option><option value="agent">Agent for everything</option></select>
-<h3>HERMES AGENT</h3><input type="text" id="i_hu" placeholder="https://… (API URL)" autocomplete="off"><input type="password" id="i_hk" placeholder="API_SERVER_KEY" autocomplete="off">
-<h3>OPENCLAW</h3><input type="text" id="i_ou" placeholder="https://… (gateway URL)" autocomplete="off"><input type="password" id="i_ok" placeholder="Gateway token" autocomplete="off">
+<small>Everything below is stored only on this phone. Fill what you have, leave the rest empty.</small>
 <h3>ELEVENLABS (voice)</h3><input type="password" id="i_ek" placeholder="API key" autocomplete="off"><input type="text" id="i_ev" placeholder="Voice ID" autocomplete="off"><input type="text" id="i_em" placeholder="Model ID (eleven_v3)" autocomplete="off">
 <label class="k"><input type="checkbox" id="i_es"> Use ElevenLabs Scribe for listening (better Uzbek)</label>
-<h3>OBSIDIAN</h3><input type="text" id="i_ob" placeholder="Vault folder on the agent computer" autocomplete="off">
-<small>Notes are written by the agent (Hermes or OpenClaw) into this folder.</small>
 <h3>SERPAPI</h3><input type="password" id="i_sk" placeholder="API key" autocomplete="off">
 <button class="sv" id="ips">SAVE &amp; TEST</button><div id="ipst"></div></div>
 <script>
@@ -250,9 +245,19 @@ function fire(r){beep();const s={UZ:'Сэр, эслатма: ',RU:'Сэр, на�
 function sched(){rem=rem.filter(r=>{const d=r.at-Date.now();if(d<=0){fire(r);return false}if(!r.s){r.s=1;setTimeout(sched,d+50)}return true});ls('jv_r',JSON.stringify(rem.map(r=>({at:r.at,text:r.text}))))}
 function cmd(t){
   const l=t.toLowerCase(),L=LANGS[li][0];
-  if(/obsidian|обсидиан/i.test(t)&&!agentList().length){
-    addFact(t,4,'note');
-    return say(t,{UZ:'Агент уланмаган, сэр. Қайдни хотирага ёздим. 🧠 → MD орқали Obsidian’га ўтказинг.',RU:'Агент не подключён, сэр. Записал в память. 🧠 → MD для Obsidian.',EN:'No agent connected, sir. Saved to memory. Use 🧠 → MD to move it to Obsidian.'}[L]);
+  const cm=t.match(/(.+?)\s*(?:га\s+|ga\s+)?(?:қўнғироқ|позвони|call)/i)||t.match(/(?:позвони|call)\s+(.+)/i);
+  if(cm){
+    const c=findContact(cm[1]);
+    if(!c)return say(t,{UZ:'Бу контакт сақланмаган, сэр. ⋯ → 📇 орқали танланг.',RU:'Контакт не сохранён, сэр. Выберите через ⋯ → 📇.',EN:'That contact is not saved, sir. Pick it via ⋯ → 📇.'}[L]);
+    say(t,{UZ:'Мана '+c.n+', сэр. Босинг:',RU:'Вот '+c.n+', сэр. Нажмите:',EN:'Here is '+c.n+', sir. Tap:'}[L]);
+    addLink('📞 '+c.n+' · '+c.t,'tel:'+c.t);return true;
+  }
+  const sg=t.match(/(?:смс|sms|хабар)\s+(\S+)\s+(.+)/i);
+  if(sg){
+    const c=findContact(sg[1]);
+    if(!c)return say(t,{UZ:'Бу контакт сақланмаган, сэр. ⋯ → 📇 орқали танланг.',RU:'Контакт не сохранён, сэр. Выберите через ⋯ → 📇.',EN:'That contact is not saved, sir. Pick it via ⋯ → 📇.'}[L]);
+    say(t,{UZ:'Хабар тайёр, сэр. Босинг:',RU:'Сообщение готово, сэр. Нажмите:',EN:'Message ready, sir. Tap:'}[L]);
+    addLink('✉ '+c.n+' · '+sg[2],'sms:'+c.t+'?body='+encodeURIComponent(sg[2]));return true;
   }
   const sm=t.match(/^(қидириб бер|қидир|найди|поищи|search|google)\s+(.+)/i);
   if(sm){serpGo(sm[2].trim());return true}
@@ -312,15 +317,7 @@ async function ask(text){
     const mem=await recall(text);const b={systemInstruction:{parts:[{text:SYS(mem)}]},contents:c,generationConfig:{temperature:1}};
     const cb=t=>{box.textContent=t;log.scrollTop=log.scrollHeight};
     const gp=async()=>{try{return await stream(MODEL,{...b,tools:[{google_search:{}}]},cb)}catch(e){return await stream(MODEL,b,cb)}};
-    let ans;const chain=pickBrain(text,a);
-    for(const br of chain){
-      try{
-        if(br==='hm'){const b2=JSON.parse(JSON.stringify(b));if(obsOn())b2.systemInstruction.parts[0].text+=' '+obsNote();ans=await hmStream(b2,c,cb)}
-        else ans=await ocStream((obsOn()?obsNote()+'\n\n':'')+text,cb);
-        break;
-      }catch(e){ans=undefined;cb('⚠ '+(br==='hm'?'Hermes':'OpenClaw')+': '+e.message+' …')}
-    }
-    if(ans===undefined)ans=await gp();
+    let ans=await gp();
     ans=ans||'…';box.textContent=ans;shr(box,ans);
     hist.push({role:'model',parts:[{text:ans}]});busy=false;speak(ans);archive((a?'[file] ':'')+text,ans);
   }catch(e){box.textContent='Error, sir: '+e.message;hist.pop();busy=false;setS('ONLINE');after()}
@@ -349,7 +346,7 @@ async function genImg(){
 function listen(){
   if(listening)return;
   if(EL.key&&EL.stt&&!(wake&&!live&&!armed)){elListen();return}
-  if(!SR)return;
+  if(!SR){add('This browser has no speech recognition. Open Jarvis in Chrome (not inside Telegram or Instagram).','j');return}
   try{speechSynthesis.cancel()}catch(e){}
   rec=new SR();rec.lang=LANGS[li][1];rec.interimResults=true;let fin='';
   rec.onstart=()=>{listening=true;mic.classList.add('on');const w=wake&&!live&&!armed;setS(w?'STANDBY':'LISTENING',w?'':'listen')};
@@ -363,7 +360,17 @@ function listen(){
     }
     armed=false;if(t)ask(t);else after();
   };
-  rec.onerror=e=>{if(/not-allowed/.test(e.error)){live=false;wake=false;$('lv').classList.remove('on');$('wk').classList.remove('on')}};
+  rec.onerror=e=>{
+    const er=e.error||'';
+    if(/not-allowed/.test(er)){live=false;wake=false;$('lv').classList.remove('on');$('wk').classList.remove('on')}
+    if(er==='no-speech'||er==='aborted')return;
+    const M={'not-allowed':'Microphone is blocked. Chrome: tap the lock icon in the address bar → Permissions → Microphone → Allow. Also Android Settings → Apps → Chrome → Permissions → Microphone → Allow.',
+      'service-not-allowed':'The phone speech service is blocked. Check Android Settings → Apps → Google → Permissions → Microphone, and that Google voice input is installed.',
+      'network':'Speech recognition needs internet.',
+      'language-not-supported':'This language is not supported by the phone speech service. Tap the language button (UZ/RU/EN) to switch, or turn on ElevenLabs Scribe in ⋯ → 🔌.',
+      'audio-capture':'No microphone found, or another app is using it.'};
+    add('Mic error: '+er+'. '+(M[er]||''),'j');
+  };
   rec.start();
 }
 function clearAtt(){pend=null;$('pv').style.display='none'}
@@ -518,87 +525,6 @@ $('mw').onclick=async()=>{
 
 
 
-/* ================= OPENCLAW (second brain) ================= */
-let OC=(()=>{try{return JSON.parse(ls('jv_oc')||'{}')}catch(e){return{}}})();
-function ocSave(){if(OC.on&&HM.on){HM.on=false;hmSave()}ls('jv_oc',JSON.stringify(OC));$('oc').classList.toggle('on',!!OC.on)}
-$('oc').classList.toggle('on',!!OC.on);
-async function ocStream(text,cb){
-  const r=await fetch(OC.url.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(120000),
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+OC.tok,'x-openclaw-agent-id':'main'},
-    body:JSON.stringify({model:'openclaw',stream:true,user:'jarvis-pwa',messages:[{role:'user',content:text}]})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
-  for(;;){
-    const {done,value}=await rd.read();if(done)break;
-    buf+=dec.decode(value,{stream:true});let i;
-    while((i=buf.indexOf('\n'))>=0){
-      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
-      if(!line.startsWith('data:'))continue;
-      const x=line.slice(5).trim();if(x==='[DONE]')continue;
-      try{full+=JSON.parse(x).choices?.[0]?.delta?.content||'';cb(full)}catch(e){}
-    }
-  }
-  if(!full)throw new Error('empty answer');
-  return full;
-}
-$('oc').onclick=async()=>{
-  if(OC.url&&OC.tok&&confirm('OpenClaw is '+(OC.on?'ON':'OFF')+'.\nOK = turn '+(OC.on?'OFF':'ON')+'\nCancel = change settings')){
-    OC.on=!OC.on;ocSave();add('OpenClaw '+(OC.on?'ON 🦞':'OFF'),'j');return;
-  }
-  const u=prompt('OpenClaw gateway URL (https://…). Empty = remove:',OC.url||'');if(u===null)return;
-  if(!u.trim()){OC={};ocSave();add('OpenClaw removed.','j');return}
-  if(!/^https:\/\//i.test(u.trim())&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(u.trim())){add('The URL must start with https:// (this page cannot call plain http).','j');return}
-  const t=prompt('Gateway token:','');if(!t)return;
-  OC={url:u.trim(),tok:t.trim(),on:true};ocSave();
-  try{
-    const r=await fetch(OC.url.replace(/\/+$/,'')+'/v1/models',{headers:{Authorization:'Bearer '+OC.tok},signal:AbortSignal.timeout(8000)});
-    add(r.ok?'OpenClaw connected 🦞':'OpenClaw answered HTTP '+r.status+'. Check the token and that chatCompletions is enabled.','j');
-  }catch(e){add('Cannot reach OpenClaw (network, HTTPS or CORS): '+e.message,'j')}
-};
-
-
-/* ================= HERMES AGENT (Nous Research) ================= */
-let HM=(()=>{try{return JSON.parse(ls('jv_hm')||'{}')}catch(e){return{}}})();
-function hmSave(){if(HM.on&&OC.on){OC.on=false;ocSave()}ls('jv_hm',JSON.stringify(HM));$('hm').classList.toggle('on',!!HM.on)}
-$('hm').classList.toggle('on',!!HM.on);
-async function hmStream(b,c,cb){
-  const msgs=[{role:'system',content:b.systemInstruction.parts[0].text}].concat(
-    c.map(m=>({role:m.role==='model'?'assistant':'user',content:m.parts.map(p=>p.text||'').join('')})).filter(m=>m.content));
-  const r=await fetch(HM.url.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(120000),
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+HM.tok},
-    body:JSON.stringify({model:'hermes-agent',stream:true,messages:msgs})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
-  for(;;){
-    const {done,value}=await rd.read();if(done)break;
-    buf+=dec.decode(value,{stream:true});let i;
-    while((i=buf.indexOf('\n'))>=0){
-      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
-      if(!line.startsWith('data:'))continue;
-      const x=line.slice(5).trim();if(x==='[DONE]')continue;
-      try{full+=JSON.parse(x).choices?.[0]?.delta?.content||'';cb(full)}catch(e){}
-    }
-  }
-  if(!full)throw new Error('empty answer');
-  return full;
-}
-$('hm').onclick=async()=>{
-  if(HM.url&&HM.tok&&confirm('Hermes is '+(HM.on?'ON':'OFF')+'.\nOK = turn '+(HM.on?'OFF':'ON')+'\nCancel = change settings')){
-    HM.on=!HM.on;hmSave();add('Hermes '+(HM.on?'ON ⚕':'OFF'),'j');return;
-  }
-  const u=prompt('Hermes API URL (https://…, without /v1). Empty = remove:',HM.url||'');if(u===null)return;
-  if(!u.trim()){HM={};hmSave();add('Hermes removed.','j');return}
-  const url=u.trim().replace(/\/v1\/?$/,'');
-  if(!/^https:\/\//i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url)){add('The URL must start with https:// (this page cannot call plain http).','j');return}
-  const t=prompt('API_SERVER_KEY:','');if(!t)return;
-  HM={url,tok:t.trim(),on:true};hmSave();
-  try{
-    const r=await fetch(HM.url+'/v1/models',{headers:{Authorization:'Bearer '+HM.tok},signal:AbortSignal.timeout(8000)});
-    add(r.ok?'Hermes connected ⚕':'Hermes answered HTTP '+r.status+'. Check the key.','j');
-  }catch(e){add('Cannot reach Hermes. Check HTTPS and API_SERVER_CORS_ORIGINS: '+e.message,'j')}
-};
-
-
 /* ================= SERPAPI (Google results) ================= */
 let XCTX='';
 function serpCtx(d){
@@ -629,19 +555,8 @@ $('sp').onclick=()=>{
 $('sp').classList.toggle('on',!!ls('jv_serp'));
 
 
-/* ================= AUTOMATION: router, Obsidian, Scribe, integrations ================= */
+/* ================= ElevenLabs Scribe, memory export, integrations ================= */
 let stopEl=null;
-const AGENT_RE=/(obsidian|обсидиан|қайд|заметк|ёзиб қўй|запиши|fayl|файл|папка|скрипт|скачай|юкла|ўрнат|установи|запусти|ишга туширин|терминал|команд|deploy|github|гитхаб|почт|email|хат юбор|жўнат|отправь|напомни|эслат|календар|жадвал|расписани|сайт яра|код ёз|напиши код|ўчир|удали|save a|create a|delete|run )/i;
-function agentList(){const l=[];if(HM.url&&HM.tok)l.push('hm');if(OC.url&&OC.tok)l.push('oc');return l}
-function pickBrain(text,a){
-  if(a)return[];
-  const ag=agentList();if(!ag.length)return[];
-  const r=ls('jv_route')||'auto';
-  if(r==='gem')return[];
-  return(r==='agent'||AGENT_RE.test(text))?ag:[];
-}
-const obsOn=()=>!!ls('jv_obs');
-const obsNote=()=>'The user keeps an Obsidian vault at "'+ls('jv_obs')+'". When asked to save, note down or remember something, create or append a Markdown note there (folder Jarvis/, file YYYY-MM-DD-title.md, with frontmatter date and tags) using your file tools, then confirm in one short sentence.';
 
 /* --- ElevenLabs Scribe speech-to-text (records until you stop talking) --- */
 async function elListen(){
@@ -687,29 +602,43 @@ $('mm').onclick=async()=>{
 /* --- integrations panel --- */
 $('ipb').onclick=()=>{
   $('ip').classList.add('show');
-  $('i_rt').value=ls('jv_route')||'auto';
-  $('i_hu').value=HM.url||'';$('i_hk').value=HM.tok||'';
-  $('i_ou').value=OC.url||'';$('i_ok').value=OC.tok||'';
   $('i_ek').value=EL.key||'';$('i_ev').value=EL.voice||'';$('i_em').value=EL.model||'eleven_v3';$('i_es').checked=!!EL.stt;
-  $('i_ob').value=ls('jv_obs')||'';$('i_sk').value=ls('jv_serp')||'';$('ipst').textContent='';
+  $('i_sk').value=ls('jv_serp')||'';$('ipst').textContent='';
 };
 $('ipx').onclick=()=>$('ip').classList.remove('show');
 $('ips').onclick=async()=>{
-  const nu=v=>v.trim().replace(/\/+$/,'').replace(/\/v1$/,'');
-  const ok=u=>!u||/^https:\/\//i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)/i.test(u);
-  const hu=nu($('i_hu').value),ou=nu($('i_ou').value),out=[];
-  if(!ok(hu)||!ok(ou)){$('ipst').textContent='URLs must start with https://';return}
-  HM={url:hu,tok:$('i_hk').value.trim()};OC={url:ou,tok:$('i_ok').value.trim()};
+  const out=[];
   EL={key:$('i_ek').value.trim(),voice:$('i_ev').value.trim(),model:$('i_em').value.trim()||'eleven_v3',stt:$('i_es').checked};
-  ls('jv_hm',JSON.stringify(HM));ls('jv_oc',JSON.stringify(OC));ls('jv_el',JSON.stringify(EL));
-  ls('jv_obs',$('i_ob').value.trim());ls('jv_serp',$('i_sk').value.trim());ls('jv_route',$('i_rt').value);
+  ls('jv_el',JSON.stringify(EL));
+  ls('jv_serp',$('i_sk').value.trim());
   const t=async(n,u,h)=>{try{const r=await fetch(u,{headers:h,signal:AbortSignal.timeout(8000)});out.push(n+': '+(r.ok?'OK ✓':'HTTP '+r.status))}catch(e){out.push(n+': cannot reach ('+e.message+')')}$('ipst').textContent=out.join('\n')};
   $('ipst').textContent='Testing…';
-  if(HM.url&&HM.tok)await t('Hermes',HM.url+'/v1/models',{Authorization:'Bearer '+HM.tok});
-  if(OC.url&&OC.tok)await t('OpenClaw',OC.url+'/v1/models',{Authorization:'Bearer '+OC.tok});
   if(EL.key)await t('ElevenLabs','https://api.elevenlabs.io/v1/voices',{'xi-api-key':EL.key});
   if(!out.length){out.push('Saved ✓');$('ipst').textContent=out.join('\n')}
   else out.push('Saved ✓');$('ipst').textContent=out.join('\n');
+};
+
+
+/* ================= CONTACTS ================= */
+let CONTACTS=(()=>{try{return JSON.parse(ls('jv_ct')||'[]')}catch(e){return[]}})();
+const TRL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:'o',қ:'q',ғ:'g',ҳ:'h',ӣ:'i',ӯ:'u',ҷ:'j'};
+const lat=x=>x.toLowerCase().replace(/[а-яёўқғҳӣӯҷ]/g,c=>TRL[c]||'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function findContact(q){
+  const w=lat(q).split(' ').filter(x=>x.length>1);
+  return CONTACTS.find(c=>lat(c.n).split(' ').some(p=>p&&w.some(x=>p===x||(x.length>3&&p.length>3&&p.slice(0,4)===x.slice(0,4)))));
+}
+function addLink(label,href){
+  const a=document.createElement('a');a.className='m j';a.href=href;a.textContent=label;
+  a.style.cssText='display:block;color:var(--c);text-decoration:none';
+  log.appendChild(a);log.scrollTop=log.scrollHeight;
+}
+$('ct').onclick=async()=>{
+  if(!('contacts' in navigator&&'ContactsManager' in window)){add('This browser cannot pick contacts. Use Chrome on Android.','j');return}
+  try{
+    const p=await navigator.contacts.select(['name','tel'],{multiple:true});
+    p.forEach(c=>{const n=(c.name||[])[0],t=((c.tel||[])[0]||'').replace(/[^\d+]/g,'');if(n&&t&&!CONTACTS.some(x=>x.t===t))CONTACTS.push({n,t})});
+    ls('jv_ct',JSON.stringify(CONTACTS));add(CONTACTS.length+' contacts saved on this phone.','j');
+  }catch(e){}
 };
 
 /* ================= MORE MENU ================= */
